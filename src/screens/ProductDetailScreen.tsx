@@ -6,6 +6,7 @@ import {
 } from 'react-native';
 import { Colors } from '../constants/colors';
 import { MOCK_PRODUCT, RELATED_PRODUCTS } from '../data/mockData';
+import { useStore } from '../store/useStore';
 
 // Components
 import ProductGallery from '../components/product/ProductGallery';
@@ -15,6 +16,8 @@ import AddToCartModal from '../components/product/AddToCartModal';
 import Skeleton from '../components/common/Skeleton';
 
 const ProductDetailScreen = () => {
+  const addToCartAction = useStore(state => state.addToCart);
+
   // Loading & Error States
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -74,11 +77,12 @@ const ProductDetailScreen = () => {
   const handleAddToCartConfirm = () => {
     setModalVisible(false);
     setAddingToCart(true);
-    // Simulate add to cart request
+    // Simulate add to cart request processing
     setTimeout(() => {
+      addToCartAction(MOCK_PRODUCT, quantity, selectedSize, selectedColor);
       setAddingToCart(false);
       Alert.alert('Thành công', 'Đã thêm sản phẩm vào giỏ hàng!');
-    }, 1000);
+    }, 800);
   };
 
   if (error) {
