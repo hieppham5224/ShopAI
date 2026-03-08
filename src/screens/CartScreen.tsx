@@ -21,8 +21,7 @@ const CartScreen = ({ navigation }: any) => {
             Alert.alert('Lỗi', 'Giỏ hàng trống!');
             return;
         }
-        // Navigate to checkout or simulate
-        Alert.alert('Thành công', 'Đang chuyển đến trang thanh toán...');
+        navigation.navigate('Checkout');
     };
 
     const renderItem = ({ item }: { item: CartItem }) => (

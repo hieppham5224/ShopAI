@@ -22,7 +22,7 @@ const ERROR_COLOR = '#FF3B30';
 const SUCCESS_COLOR = '#34C759';
 const BORDER_COLOR = '#E5E5EA';
 
-const ProfileScreen = () => {
+const ProfileScreen = ({ navigation }: any) => {
   // --- 4. Activity Indicator States ---
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -32,7 +32,7 @@ const ProfileScreen = () => {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
-  
+
   // --- Toggles ---
   const [receiveNotifications, setReceiveNotifications] = useState(true);
   const [publicEmail, setPublicEmail] = useState(false);
@@ -45,8 +45,8 @@ const ProfileScreen = () => {
   useEffect(() => {
     // Simulate data loading
     setTimeout(() => {
-      setName('Phạm Văn Tới');
-      setEmail('phamv@example.com');
+      setName('Phạm Hiệp');
+      setEmail('phamhiep@example.com');
       setPhone('0901234567');
       setAddress('Hồ Chí Minh, Việt Nam');
       setIsLoading(false);
@@ -96,8 +96,8 @@ const ProfileScreen = () => {
       'Bạn có chắc chắn muốn xoá tài khoản này không? Mọi dữ liệu sẽ bị mất vĩnh viễn.',
       [
         { text: 'Hủy', style: 'cancel' },
-        { 
-          text: 'Xóa', 
+        {
+          text: 'Xóa',
           style: 'destructive',
           onPress: () => Alert.alert('Thành công', 'Tài khoản đã được xoá.')
         }
@@ -108,6 +108,8 @@ const ProfileScreen = () => {
   const handleOpenSettingItem = (title: string, description: string) => {
     if (title === 'Xóa Tài Khoản') {
       handleDeleteAccount();
+    } else if (title === 'Lịch sử mua hàng') {
+      navigation.navigate('OrderHistory');
     } else {
       setSelectedSetting({ title, description });
       setDetailsModalVisible(true);
@@ -131,7 +133,7 @@ const ProfileScreen = () => {
   const renderForm = () => (
     <View style={styles.sectionContainer}>
       <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
-      
+
       <View style={styles.inputGroup}>
         <Text style={styles.label}>Họ và tên *</Text>
         <TextInput
@@ -208,15 +210,16 @@ const ProfileScreen = () => {
           <Text style={styles.cancelButtonText}>Hủy</Text>
         </TouchableOpacity>
       </View>
-      
+
       <TouchableOpacity style={styles.logoutButtonForm} onPress={() => setLogoutModalVisible(true)}>
-          <Text style={styles.logoutButtonText}>Đăng xuất</Text>
+        <Text style={styles.logoutButtonText}>Đăng xuất</Text>
       </TouchableOpacity>
     </View>
   );
 
   // --- 3. Settings Section ---
   const settingsItems = [
+    { id: '0', title: 'Lịch sử mua hàng', description: 'Xem lại các đơn hàng đã đặt.', icon: '📦' },
     { id: '1', title: 'Cài đặt tài khoản', description: 'Quản lý mật khẩu, email, số điện thoại.', icon: '👤' },
     { id: '2', title: 'Cài đặt thông báo', description: 'Tắt bật thông báo đẩy.', icon: '🔔' },
     { id: '3', title: 'Cài đặt bảo mật', description: 'Bảo mật 2 lớp, thiết bị đăng nhập.', icon: '🛡️' },
@@ -231,8 +234,8 @@ const ProfileScreen = () => {
     <View style={[styles.sectionContainer, { marginBottom: 40 }]}>
       <Text style={styles.sectionTitle}>Cài đặt</Text>
       {settingsItems.map((item) => (
-        <TouchableOpacity 
-          key={item.id} 
+        <TouchableOpacity
+          key={item.id}
           style={styles.settingItem}
           onPress={() => handleOpenSettingItem(item.title, item.description)}
         >
@@ -259,8 +262,8 @@ const ProfileScreen = () => {
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor="#F2F2F7" />
-      <KeyboardAvoidingView 
-        style={styles.container} 
+      <KeyboardAvoidingView
+        style={styles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -282,13 +285,13 @@ const ProfileScreen = () => {
             <Text style={styles.modalTitle}>Xác nhận</Text>
             <Text style={styles.modalMessage}>Bạn có chắc chắn muốn đăng xuất không?</Text>
             <View style={styles.modalButtonsRow}>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={[styles.modalButton, styles.modalCancel]}
                 onPress={() => setLogoutModalVisible(false)}
               >
                 <Text style={styles.modalCancelText}>Hủy</Text>
               </TouchableOpacity>
-              <TouchableOpacity 
+              <TouchableOpacity
                 style={[styles.modalButton, styles.modalConfirm]}
                 onPress={() => {
                   setLogoutModalVisible(false);
@@ -312,7 +315,7 @@ const ProfileScreen = () => {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>{selectedSetting.title}</Text>
             <Text style={styles.modalMessage}>{selectedSetting.description}</Text>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.modalButton, { backgroundColor: PRIMARY_COLOR, marginTop: 20 }]}
               onPress={() => setDetailsModalVisible(false)}
             >
