@@ -1,39 +1,34 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { useStore } from '../../store/useStore';
+import { View, ViewProps } from 'react-native';
 
-interface CardProps {
+interface CardProps extends ViewProps {
     children: React.ReactNode;
-    style?: StyleProp<ViewStyle>;
+    variant?: 'default' | 'elevated' | 'outlined';
     noPadding?: boolean;
+    className?: string;
 }
 
-const Card = ({ children, style, noPadding = false }: CardProps) => {
-    const { theme } = useStore();
+const Card = ({ children, variant = 'default', noPadding = false, className = '', ...rest }: CardProps) => {
+
+    const getVariantClasses = () => {
+        switch (variant) {
+            case 'elevated':
+                return 'bg-card-light dark:bg-card-dark shadow-md shadow-black/10 dark:shadow-white/5 border border-transparent';
+            case 'outlined':
+                return 'bg-transparent border border-neutral-200 dark:border-neutral-700';
+            case 'default':
+            default:
+                return 'bg-card-light dark:bg-card-dark border border-neutral-200 dark:border-neutral-700';
+        }
+    };
+
+    const containerClasses = `rounded-xl ${noPadding ? 'p-0' : 'p-4'} ${getVariantClasses()} ${className}`;
 
     return (
-        <View style={[
-            styles.card,
-            { backgroundColor: theme.card, borderColor: theme.border },
-            noPadding ? { padding: 0 } : null,
-            style
-        ]}>
+        <View className={containerClasses} {...rest}>
             {children}
         </View>
     );
 };
-
-const styles = StyleSheet.create({
-    card: {
-        borderRadius: 12,
-        padding: 16,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
-        elevation: 3,
-        borderWidth: 1,
-    },
-});
 
 export default Card;

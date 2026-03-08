@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TextInputProps, TouchableOpacity, StyleProp, ViewStyle, TextStyle } from 'react-native';
-import { useStore } from '../../store/useStore';
+import { View, Text, TextInput, TextInputProps, TouchableOpacity, StyleProp, ViewStyle, TextStyle } from 'react-native';
 
 interface InputProps extends TextInputProps {
     label?: string;
@@ -9,8 +8,9 @@ interface InputProps extends TextInputProps {
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
     onRightIconPress?: () => void;
-    containerStyle?: StyleProp<ViewStyle>;
-    labelStyle?: StyleProp<TextStyle>;
+    className?: string; // Container className
+    inputClassName?: string; // Inner TextInput className
+    labelClassName?: string;
 }
 
 const Input = ({
@@ -20,29 +20,36 @@ const Input = ({
     leftIcon,
     rightIcon,
     onRightIconPress,
-    style,
-    containerStyle,
-    labelStyle,
+    className = '',
+    inputClassName = '',
+    labelClassName = '',
     ...rest
 }: InputProps) => {
-    const { theme } = useStore();
     const [isFocused, setIsFocused] = useState(false);
 
-    return (
-        <View style={[styles.container, containerStyle]}>
-            {label && <Text style={[styles.label, { color: theme.text }, labelStyle]}>{label}</Text>}
+    // Dynamic base classes
+    const wrapperBase = "flex-row items-center border rounded-lg px-3 bg-bg-light dark:bg-bg-dark";
+    const wrapperDefault = "border-neutral-200 dark:border-neutral-700";
+    const wrapperFocused = "border-primary dark:border-primary bg-card-light dark:bg-card-dark";
+    const wrapperError = "border-error bg-error/10";
 
-            <View style={[
-                styles.inputContainer,
-                { backgroundColor: theme.background, borderColor: theme.border },
-                isFocused && { borderColor: theme.primary, backgroundColor: theme.card },
-                error ? { borderColor: theme.error, backgroundColor: theme.error + '10' } : null,
-            ]}>
-                {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
+    const currentWrapperStateClass = error ? wrapperError : (isFocused ? wrapperFocused : wrapperDefault);
+    const wrapperClasses = `${wrapperBase} ${currentWrapperStateClass}`;
+
+    return (
+        <View className={`w-full mb-4 ${className}`}>
+            {label && (
+                <Text className={`text-sm font-medium mb-1.5 text-black dark:text-white ${labelClassName}`}>
+                    {label}
+                </Text>
+            )}
+
+            <View className={wrapperClasses}>
+                {leftIcon && <View className="mr-2.5">{leftIcon}</View>}
 
                 <TextInput
-                    style={[styles.input, { color: theme.text }, style]}
-                    placeholderTextColor={theme.textSecondary}
+                    className={`flex-1 h-12 text-base text-black dark:text-white ${inputClassName}`}
+                    placeholderTextColor="#9ca3af" // neutral-400
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     {...rest}
@@ -52,7 +59,7 @@ const Input = ({
                     <TouchableOpacity
                         onPress={onRightIconPress}
                         disabled={!onRightIconPress}
-                        style={styles.rightIcon}
+                        className="ml-2.5"
                     >
                         {rightIcon}
                     </TouchableOpacity>
@@ -60,50 +67,12 @@ const Input = ({
             </View>
 
             {error ? (
-                <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
+                <Text className="text-xs mt-1 text-error">{error}</Text>
             ) : helperText ? (
-                <Text style={[styles.helperText, { color: theme.textSecondary }]}>{helperText}</Text>
+                <Text className="text-xs mt-1 text-neutral-500">{helperText}</Text>
             ) : null}
         </View>
     );
 };
-
-const styles = StyleSheet.create({
-    container: {
-        marginBottom: 16,
-        width: '100%',
-    },
-    label: {
-        fontSize: 14,
-        fontWeight: '500',
-        marginBottom: 6,
-    },
-    inputContainer: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderRadius: 8,
-        paddingHorizontal: 12,
-    },
-    input: {
-        flex: 1,
-        height: 48,
-        fontSize: 16,
-    },
-    leftIcon: {
-        marginRight: 10,
-    },
-    rightIcon: {
-        marginLeft: 10,
-    },
-    errorText: {
-        fontSize: 12,
-        marginTop: 4,
-    },
-    helperText: {
-        fontSize: 12,
-        marginTop: 4,
-    },
-});
 
 export default Input;
