@@ -17,13 +17,17 @@ import {
   StatusBar,
 } from 'react-native';
 
+import { useStore } from '../store/useStore';
+
 const PRIMARY_COLOR = '#007AFF'; // iOS blue
 const ERROR_COLOR = '#FF3B30';
 const SUCCESS_COLOR = '#34C759';
 const BORDER_COLOR = '#E5E5EA';
 
 const ProfileScreen = ({ navigation }: any) => {
-  // --- 4. Activity Indicator States ---
+  const { theme, t, isDarkMode, toggleTheme, language, setLanguage } = useStore();
+
+  // --- Activity Indicator States ---
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -106,10 +110,10 @@ const ProfileScreen = ({ navigation }: any) => {
   };
 
   const handleOpenSettingItem = (title: string, description: string) => {
-    if (title === 'Xóa Tài Khoản') {
-      handleDeleteAccount();
-    } else if (title === 'Lịch sử mua hàng') {
+    if (title === t('orderHistory') || title === 'Lịch sử mua hàng') {
       navigation.navigate('OrderHistory');
+    } else if (title === 'Xóa Tài Khoản') {
+      handleDeleteAccount();
     } else {
       setSelectedSetting({ title, description });
       setDetailsModalVisible(true);
@@ -118,12 +122,12 @@ const ProfileScreen = ({ navigation }: any) => {
 
   // --- 1. Profile Header ---
   const renderHeader = () => (
-    <View style={styles.headerContainer}>
+    <View style={[styles.headerContainer, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
       <Image
         source={{ uri: 'https://i.pravatar.cc/150?img=11' }}
-        style={styles.avatar}
+        style={[styles.avatar, { borderColor: theme.primary }]}
       />
-      <Text style={styles.userName}>{name || 'Đang tải...'}</Text>
+      <Text style={[styles.userName, { color: theme.text }]}>{name || 'Đang tải...'}</Text>
       <Text style={styles.userEmail}>{email}</Text>
       <Text style={styles.userBio}>Mobile App Developer | React Native Enthusiast 🚀</Text>
     </View>
@@ -131,13 +135,13 @@ const ProfileScreen = ({ navigation }: any) => {
 
   // --- 2. Information Form ---
   const renderForm = () => (
-    <View style={styles.sectionContainer}>
-      <Text style={styles.sectionTitle}>Thông tin cá nhân</Text>
+    <View style={[styles.sectionContainer, { backgroundColor: theme.card }]}>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>Thông tin cá nhân</Text>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>Họ và tên *</Text>
+        <Text style={[styles.label, { color: theme.text }]}>Họ và tên *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.background, color: theme.text, borderColor: theme.border }]}
           value={name}
           onChangeText={setName}
           placeholder="Nhập họ và tên"
@@ -146,9 +150,9 @@ const ProfileScreen = ({ navigation }: any) => {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>Email *</Text>
+        <Text style={[styles.label, { color: theme.text }]}>Email *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.background, color: theme.text, borderColor: theme.border }]}
           value={email}
           onChangeText={setEmail}
           placeholder="Nhập email"
@@ -159,9 +163,9 @@ const ProfileScreen = ({ navigation }: any) => {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>Số điện thoại *</Text>
+        <Text style={[styles.label, { color: theme.text }]}>Số điện thoại *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.background, color: theme.text, borderColor: theme.border }]}
           value={phone}
           onChangeText={setPhone}
           placeholder="Nhập số điện thoại"
@@ -171,9 +175,9 @@ const ProfileScreen = ({ navigation }: any) => {
       </View>
 
       <View style={styles.inputGroup}>
-        <Text style={styles.label}>Địa chỉ *</Text>
+        <Text style={[styles.label, { color: theme.text }]}>Địa chỉ *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { backgroundColor: theme.background, color: theme.text, borderColor: theme.border }]}
           value={address}
           onChangeText={setAddress}
           placeholder="Nhập địa chỉ"
@@ -182,32 +186,32 @@ const ProfileScreen = ({ navigation }: any) => {
       </View>
 
       <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>Nhận thông báo email</Text>
+        <Text style={[styles.switchLabel, { color: theme.text }]}>Nhận thông báo email</Text>
         <Switch
           value={receiveNotifications}
           onValueChange={setReceiveNotifications}
-          trackColor={{ false: '#767577', true: PRIMARY_COLOR }}
+          trackColor={{ false: '#767577', true: theme.primary }}
         />
       </View>
       <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>Hiển thị email công khai</Text>
+        <Text style={[styles.switchLabel, { color: theme.text }]}>Hiển thị email công khai</Text>
         <Switch
           value={publicEmail}
           onValueChange={setPublicEmail}
-          trackColor={{ false: '#767577', true: PRIMARY_COLOR }}
+          trackColor={{ false: '#767577', true: theme.primary }}
         />
       </View>
 
       <View style={styles.actionButtonsRow}>
-        <TouchableOpacity style={[styles.button, styles.saveButton]} onPress={handleSave} disabled={isSaving}>
+        <TouchableOpacity style={[styles.button, styles.saveButton, { backgroundColor: theme.primary }]} onPress={handleSave} disabled={isSaving}>
           {isSaving ? (
             <ActivityIndicator color="#fff" />
           ) : (
             <Text style={styles.saveButtonText}>Lưu thay đổi</Text>
           )}
         </TouchableOpacity>
-        <TouchableOpacity style={[styles.button, styles.cancelButton]} onPress={() => Alert.alert('Hủy', 'Các thay đổi đã bị hủy.')}>
-          <Text style={styles.cancelButtonText}>Hủy</Text>
+        <TouchableOpacity style={[styles.button, styles.cancelButton, { backgroundColor: theme.background }]} onPress={() => Alert.alert('Hủy', 'Các thay đổi đã bị hủy.')}>
+          <Text style={[styles.cancelButtonText, { color: theme.text }]}>Hủy</Text>
         </TouchableOpacity>
       </View>
 
@@ -219,32 +223,34 @@ const ProfileScreen = ({ navigation }: any) => {
 
   // --- 3. Settings Section ---
   const settingsItems = [
-    { id: '0', title: 'Lịch sử mua hàng', description: 'Xem lại các đơn hàng đã đặt.', icon: '📦' },
-    { id: '1', title: 'Cài đặt tài khoản', description: 'Quản lý mật khẩu, email, số điện thoại.', icon: '👤' },
-    { id: '2', title: 'Cài đặt thông báo', description: 'Tắt bật thông báo đẩy.', icon: '🔔' },
-    { id: '3', title: 'Cài đặt bảo mật', description: 'Bảo mật 2 lớp, thiết bị đăng nhập.', icon: '🛡️' },
-    { id: '4', title: 'Ngôn ngữ', description: 'Tiếng Việt', icon: '🌐' },
-    { id: '5', title: 'Chủ đề (Theme)', description: 'Chế độ Sáng/Tối', icon: '🌗' },
-    { id: '6', title: 'Giúp đỡ & Hỗ trợ', description: 'Liên hệ CSKH', icon: '❓' },
-    { id: '7', title: 'Về ứng dụng', description: 'Phiên bản 1.0.0', icon: '📱' },
+    { id: '0', title: t('orderHistory'), description: 'Xem lại các đơn hàng đã đặt.', icon: '📦' },
+    { id: '1', title: t('settings'), description: 'Quản lý mật khẩu, email, số điện thoại.', icon: '👤' },
+    { id: '4', title: t('language'), description: language === 'vi' ? 'Tiếng Việt' : 'English', icon: '🌐', isAction: true, action: () => setLanguage(language === 'vi' ? 'en' : 'vi') },
+    { id: '5', title: t('darkMode'), description: isDarkMode ? 'Đang bật' : 'Đang tắt', icon: '🌗', isAction: true, action: toggleTheme },
     { id: '8', title: 'Xóa Tài Khoản', description: 'Xóa vĩnh viễn tài khoản.', icon: '⚠️' }
   ];
 
   const renderSettings = () => (
-    <View style={[styles.sectionContainer, { marginBottom: 40 }]}>
-      <Text style={styles.sectionTitle}>Cài đặt</Text>
+    <View style={[styles.sectionContainer, { marginBottom: 40, backgroundColor: theme.card }]}>
+      <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('settings')}</Text>
       {settingsItems.map((item) => (
         <TouchableOpacity
           key={item.id}
-          style={styles.settingItem}
-          onPress={() => handleOpenSettingItem(item.title, item.description)}
+          style={[styles.settingItem, { borderBottomColor: theme.border }]}
+          onPress={() => {
+            if (item.isAction && item.action) {
+              item.action();
+            } else {
+              handleOpenSettingItem(item.title, item.description);
+            }
+          }}
         >
           <Text style={styles.settingIcon}>{item.icon}</Text>
           <View style={styles.settingTextContainer}>
-            <Text style={styles.settingTitle}>{item.title}</Text>
-            <Text style={styles.settingDesc}>{item.description}</Text>
+            <Text style={[styles.settingTitle, { color: theme.text }]}>{item.title}</Text>
+            <Text style={[styles.settingDesc, { color: theme.textSecondary }]}>{item.description}</Text>
           </View>
-          <Text style={styles.settingArrow}>›</Text>
+          {item.isAction ? null : <Text style={styles.settingArrow}>›</Text>}
         </TouchableOpacity>
       ))}
     </View>

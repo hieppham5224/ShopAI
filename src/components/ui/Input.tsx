@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TextInputProps, TouchableOpacity } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { View, Text, TextInput, StyleSheet, TextInputProps, TouchableOpacity, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { useStore } from '../../store/useStore';
 
 interface InputProps extends TextInputProps {
     label?: string;
@@ -9,6 +9,8 @@ interface InputProps extends TextInputProps {
     leftIcon?: React.ReactNode;
     rightIcon?: React.ReactNode;
     onRightIconPress?: () => void;
+    containerStyle?: StyleProp<ViewStyle>;
+    labelStyle?: StyleProp<TextStyle>;
 }
 
 const Input = ({
@@ -19,24 +21,28 @@ const Input = ({
     rightIcon,
     onRightIconPress,
     style,
+    containerStyle,
+    labelStyle,
     ...rest
 }: InputProps) => {
+    const { theme } = useStore();
     const [isFocused, setIsFocused] = useState(false);
 
     return (
-        <View style={styles.container}>
-            {label && <Text style={styles.label}>{label}</Text>}
+        <View style={[styles.container, containerStyle]}>
+            {label && <Text style={[styles.label, { color: theme.text }, labelStyle]}>{label}</Text>}
 
             <View style={[
                 styles.inputContainer,
-                isFocused && styles.inputFocused,
-                error ? styles.inputError : null,
+                { backgroundColor: theme.background, borderColor: theme.border },
+                isFocused && { borderColor: theme.primary, backgroundColor: theme.card },
+                error ? { borderColor: theme.error, backgroundColor: theme.error + '10' } : null,
             ]}>
                 {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
 
                 <TextInput
-                    style={[styles.input, style]}
-                    placeholderTextColor="#999"
+                    style={[styles.input, { color: theme.text }, style]}
+                    placeholderTextColor={theme.textSecondary}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => setIsFocused(false)}
                     {...rest}
@@ -54,9 +60,9 @@ const Input = ({
             </View>
 
             {error ? (
-                <Text style={styles.errorText}>{error}</Text>
+                <Text style={[styles.errorText, { color: theme.error }]}>{error}</Text>
             ) : helperText ? (
-                <Text style={styles.helperText}>{helperText}</Text>
+                <Text style={[styles.helperText, { color: theme.textSecondary }]}>{helperText}</Text>
             ) : null}
         </View>
     );
@@ -70,31 +76,19 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: '500',
-        color: '#333',
         marginBottom: 6,
     },
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: Colors.border,
         borderRadius: 8,
-        backgroundColor: '#FAFAFA',
         paddingHorizontal: 12,
-    },
-    inputFocused: {
-        borderColor: Colors.primary,
-        backgroundColor: '#FFF',
-    },
-    inputError: {
-        borderColor: Colors.error,
-        backgroundColor: '#FFF0F0',
     },
     input: {
         flex: 1,
         height: 48,
         fontSize: 16,
-        color: Colors.text,
     },
     leftIcon: {
         marginRight: 10,
@@ -103,12 +97,10 @@ const styles = StyleSheet.create({
         marginLeft: 10,
     },
     errorText: {
-        color: Colors.error,
         fontSize: 12,
         marginTop: 4,
     },
     helperText: {
-        color: '#666',
         fontSize: 12,
         marginTop: 4,
     },

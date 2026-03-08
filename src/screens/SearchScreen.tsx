@@ -3,12 +3,11 @@ import {
     View, Text, StyleSheet, SafeAreaView, ScrollView,
     TouchableOpacity, Keyboard, FlatList, Image
 } from 'react-native';
-import { Colors } from '../constants/colors';
+import { useStore } from '../store/useStore';
 import Input from '../components/ui/Input';
 import Modal from '../components/ui/Modal';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
 
 // Mock Data
 const RECENT_SEARCHES = ['Áo thun', 'Quần kaki', 'Giày đi bộ'];
@@ -23,6 +22,7 @@ const FILTER_CATEGORIES = ['Tất cả', 'Áo', 'Quần', 'Phụ kiện', 'Giày
 const FILTER_SORTS = ['Mới nhất', 'Giá tăng dần', 'Giá giảm dần', 'Đánh giá cao'];
 
 const SearchScreen = ({ navigation }: any) => {
+    const { theme, t } = useStore();
     const [query, setQuery] = useState('');
     const [isSearching, setIsSearching] = useState(false);
     const [filterVisible, setFilterVisible] = useState(false);
@@ -46,24 +46,50 @@ const SearchScreen = ({ navigation }: any) => {
     const renderFilterModal = () => (
         <Modal visible={filterVisible} onClose={() => setFilterVisible(false)} position="bottom">
             <View style={styles.filterHeader}>
-                <Text style={styles.filterTitle}>Lọc Sản Phẩm</Text>
-                <TouchableOpacity onPress={() => setFilterVisible(false)}><Text style={{ fontSize: 24, color: '#999' }}>✕</Text></TouchableOpacity>
+                <Text style={[styles.filterTitle, { color: theme.text }]}>Lọc Sản Phẩm</Text>
+                <TouchableOpacity onPress={() => setFilterVisible(false)}>
+                    <Text style={{ fontSize: 24, color: theme.textSecondary }}>✕</Text>
+                </TouchableOpacity>
             </View>
 
-            <Text style={styles.filterSectionTitle}>Danh mục</Text>
+            <Text style={[styles.filterSectionTitle, { color: theme.text }]}>Danh mục</Text>
             <View style={styles.chipContainer}>
                 {FILTER_CATEGORIES.map(cat => (
-                    <TouchableOpacity key={cat} onPress={() => setSelectedCat(cat)} style={[styles.chip, selectedCat === cat && styles.chipActive]}>
-                        <Text style={[styles.chipText, selectedCat === cat && styles.chipActiveText]}>{cat}</Text>
+                    <TouchableOpacity
+                        key={cat}
+                        onPress={() => setSelectedCat(cat)}
+                        style={[
+                            styles.chip,
+                            { borderColor: theme.border, backgroundColor: theme.card },
+                            selectedCat === cat && { borderColor: theme.primary, backgroundColor: theme.primary + '20' }
+                        ]}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            { color: theme.textSecondary },
+                            selectedCat === cat && { color: theme.primary, fontWeight: '600' }
+                        ]}>{cat}</Text>
                     </TouchableOpacity>
                 ))}
             </View>
 
-            <Text style={styles.filterSectionTitle}>Sắp xếp theo</Text>
+            <Text style={[styles.filterSectionTitle, { color: theme.text }]}>Sắp xếp theo</Text>
             <View style={styles.chipContainer}>
                 {FILTER_SORTS.map(sort => (
-                    <TouchableOpacity key={sort} onPress={() => setSelectedSort(sort)} style={[styles.chip, selectedSort === sort && styles.chipActive]}>
-                        <Text style={[styles.chipText, selectedSort === sort && styles.chipActiveText]}>{sort}</Text>
+                    <TouchableOpacity
+                        key={sort}
+                        onPress={() => setSelectedSort(sort)}
+                        style={[
+                            styles.chip,
+                            { borderColor: theme.border, backgroundColor: theme.card },
+                            selectedSort === sort && { borderColor: theme.primary, backgroundColor: theme.primary + '20' }
+                        ]}
+                    >
+                        <Text style={[
+                            styles.chipText,
+                            { color: theme.textSecondary },
+                            selectedSort === sort && { color: theme.primary, fontWeight: '600' }
+                        ]}>{sort}</Text>
                     </TouchableOpacity>
                 ))}
             </View>
@@ -73,21 +99,21 @@ const SearchScreen = ({ navigation }: any) => {
     );
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             {/* Search Header */}
-            <View style={styles.searchHeader}>
+            <View style={[styles.searchHeader, { borderBottomColor: theme.border }]}>
                 <View style={{ flex: 1 }}>
                     <Input
                         placeholder="Tìm kiếm sản phẩm..."
                         value={query}
                         onChangeText={handleSearch}
                         leftIcon={<Text style={{ fontSize: 18 }}>🔍</Text>}
-                        rightIcon={query.length > 0 ? <Text style={{ fontSize: 18, color: '#999' }}>✖️</Text> : <Text style={{ fontSize: 18, color: '#999' }}>🎤</Text>}
+                        rightIcon={query.length > 0 ? <Text style={{ fontSize: 18, color: theme.textSecondary }}>✖️</Text> : <Text style={{ fontSize: 18, color: theme.textSecondary }}>🎤</Text>}
                         onRightIconPress={query.length > 0 ? clearSearch : () => { }}
-                        style={{ marginBottom: 0, height: 44 }} // override margin
+                        style={{ marginBottom: 0, height: 44, backgroundColor: theme.card, color: theme.text, borderColor: theme.border }} // override margin
                     />
                 </View>
-                <TouchableOpacity style={styles.filterBtn} onPress={() => setFilterVisible(true)}>
+                <TouchableOpacity style={[styles.filterBtn, { backgroundColor: theme.card }]} onPress={() => setFilterVisible(true)}>
                     <Text style={{ fontSize: 20 }}>⚙️</Text>
                 </TouchableOpacity>
             </View>
@@ -102,21 +128,21 @@ const SearchScreen = ({ navigation }: any) => {
                     contentContainerStyle={styles.resultsGrid}
                     columnWrapperStyle={styles.rowResult}
                     renderItem={({ item }) => (
-                        <Card style={styles.resultCard} noPadding>
+                        <Card style={[styles.resultCard, { backgroundColor: theme.card }]} noPadding>
                             <TouchableOpacity onPress={() => navigation.navigate('ProductDetail')} activeOpacity={0.9}>
                                 <Image source={{ uri: item.image }} style={styles.resultImage} />
                                 <View style={styles.resultInfo}>
-                                    <Text style={styles.resultName} numberOfLines={2}>{item.name}</Text>
+                                    <Text style={[styles.resultName, { color: theme.text }]} numberOfLines={2}>{item.name}</Text>
                                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                                        <Text style={styles.resultPrice}>{item.price.toLocaleString('vi-VN')}₫</Text>
-                                        <Text style={styles.resultRating}>⭐ {item.rating}</Text>
+                                        <Text style={[styles.resultPrice, { color: theme.error }]}>{item.price.toLocaleString('vi-VN')}₫</Text>
+                                        <Text style={[styles.resultRating, { color: theme.textSecondary }]}>⭐ {item.rating}</Text>
                                     </View>
                                 </View>
                             </TouchableOpacity>
                         </Card>
                     )}
                     ListHeaderComponent={
-                        <Text style={styles.resultHeader}>Kết quả tìm kiếm cho "{query}"</Text>
+                        <Text style={[styles.resultHeader, { color: theme.text }]}>Kết quả tìm kiếm cho "{query}"</Text>
                     }
                 />
             ) : (
@@ -124,26 +150,26 @@ const SearchScreen = ({ navigation }: any) => {
                 <ScrollView style={styles.contentPadded} showsVerticalScrollIndicator={false}>
                     {/* Recent Searches */}
                     <View style={styles.sectionHeader}>
-                        <Text style={styles.sectionTitle}>Tìm kiếm gần đây</Text>
-                        <TouchableOpacity><Text style={styles.clearText}>Xóa tất cả</Text></TouchableOpacity>
+                        <Text style={[styles.sectionTitle, { color: theme.text }]}>Tìm kiếm gần đây</Text>
+                        <TouchableOpacity><Text style={[styles.clearText, { color: theme.textSecondary }]}>Xóa tất cả</Text></TouchableOpacity>
                     </View>
                     <View style={styles.historyList}>
                         {RECENT_SEARCHES.map((item, index) => (
-                            <TouchableOpacity key={index} style={styles.historyItem} onPress={() => handleSearch(item)}>
-                                <Text style={{ color: '#999', marginRight: 10 }}>🕒</Text>
-                                <Text style={styles.historyText}>{item}</Text>
+                            <TouchableOpacity key={index} style={[styles.historyItem, { borderBottomColor: theme.border }]} onPress={() => handleSearch(item)}>
+                                <Text style={{ color: theme.textSecondary, marginRight: 10 }}>🕒</Text>
+                                <Text style={[styles.historyText, { color: theme.text }]}>{item}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
 
                     {/* Trending Searches */}
                     <View style={[styles.sectionHeader, { marginTop: 20 }]}>
-                        <Text style={styles.sectionTitle}>Tìm kiếm phổ biến</Text>
+                        <Text style={[styles.sectionTitle, { color: theme.text }]}>Tìm kiếm phổ biến</Text>
                     </View>
                     <View style={styles.chipContainer}>
                         {TRENDING_SEARCHES.map((item, index) => (
-                            <TouchableOpacity key={index} style={styles.trendingChip} onPress={() => handleSearch(item)}>
-                                <Text style={styles.trendingText}>🔥 {item}</Text>
+                            <TouchableOpacity key={index} style={[styles.trendingChip, { backgroundColor: theme.error + '20' }]} onPress={() => handleSearch(item)}>
+                                <Text style={[styles.trendingText, { color: theme.error }]}>🔥 {item}</Text>
                             </TouchableOpacity>
                         ))}
                     </View>
@@ -156,42 +182,40 @@ const SearchScreen = ({ navigation }: any) => {
 };
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#FFF' },
-    searchHeader: { flexDirection: 'row', padding: 16, alignItems: 'center', borderBottomWidth: 1, borderColor: '#EEE' },
-    filterBtn: { marginLeft: 12, width: 44, height: 44, backgroundColor: '#F5F5F5', borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
+    container: { flex: 1 },
+    searchHeader: { flexDirection: 'row', padding: 16, alignItems: 'center', borderBottomWidth: 1 },
+    filterBtn: { marginLeft: 12, width: 44, height: 44, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
 
     contentPadded: { padding: 16 },
     sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15 },
-    sectionTitle: { fontSize: 16, fontWeight: 'bold', color: Colors.text },
-    clearText: { color: Colors.textSecondary, fontSize: 13 },
+    sectionTitle: { fontSize: 16, fontWeight: 'bold' },
+    clearText: { fontSize: 13 },
 
     historyList: { marginBottom: 10 },
-    historyItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: '#FAFAFA' },
-    historyText: { fontSize: 14, color: Colors.text },
+    historyItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1 },
+    historyText: { fontSize: 14 },
 
     chipContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 20 },
-    trendingChip: { backgroundColor: '#FFF0F0', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
-    trendingText: { color: Colors.error, fontSize: 13 },
+    trendingChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 },
+    trendingText: { fontSize: 13 },
 
     // Results Grid
     resultsGrid: { padding: 10 },
-    resultHeader: { fontSize: 16, fontWeight: '600', color: Colors.text, marginBottom: 15, paddingHorizontal: 5 },
+    resultHeader: { fontSize: 16, fontWeight: '600', marginBottom: 15, paddingHorizontal: 5 },
     rowResult: { justifyContent: 'space-between' },
     resultCard: { width: '48%', marginBottom: 15, overflow: 'hidden' },
     resultImage: { width: '100%', height: 160, resizeMode: 'cover' },
     resultInfo: { padding: 10 },
     resultName: { fontSize: 13, height: 36, marginBottom: 8 },
-    resultPrice: { fontSize: 15, fontWeight: 'bold', color: Colors.error },
-    resultRating: { fontSize: 12, color: Colors.textSecondary },
+    resultPrice: { fontSize: 15, fontWeight: 'bold' },
+    resultRating: { fontSize: 12 },
 
     // Filter Modal
     filterHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
     filterTitle: { fontSize: 18, fontWeight: 'bold' },
     filterSectionTitle: { fontSize: 15, fontWeight: '600', marginBottom: 12, marginTop: 10 },
-    chip: { borderWidth: 1, borderColor: '#DDD', paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: '#FFF' },
-    chipActive: { borderColor: Colors.primary, backgroundColor: '#E3F2FD' },
-    chipText: { color: Colors.textSecondary, fontSize: 13 },
-    chipActiveText: { color: Colors.primary, fontWeight: '600' }
+    chip: { borderWidth: 1, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+    chipText: { fontSize: 13 },
 });
 
 export default SearchScreen;

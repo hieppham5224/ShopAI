@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Colors } from '../constants/colors';
 import { useStore } from '../store/useStore';
 
 // Screens
@@ -14,7 +13,8 @@ import ProfileScreen from '../screens/ProfileScreen';
 const Tab = createBottomTabNavigator();
 
 export const TabNavigator = () => {
-    const cartLength = useStore((state) => state.cart.length);
+    const { cart, theme, t } = useStore();
+    const cartLength = cart.length;
 
     return (
         <Tab.Navigator
@@ -30,23 +30,27 @@ export const TabNavigator = () => {
                         <View>
                             <Text style={{ fontSize: size > 20 ? size : 20, color, opacity: focused ? 1 : 0.6 }}>{iconName}</Text>
                             {route.name === 'Cart' && cartLength > 0 && (
-                                <View style={styles.badge}>
+                                <View style={[styles.badge, { backgroundColor: theme.error }]}>
                                     <Text style={styles.badgeText}>{cartLength > 9 ? '9+' : cartLength}</Text>
                                 </View>
                             )}
                         </View>
                     );
                 },
-                tabBarActiveTintColor: Colors.primary,
-                tabBarInactiveTintColor: 'gray',
+                tabBarActiveTintColor: theme.primary,
+                tabBarInactiveTintColor: theme.textSecondary,
+                tabBarStyle: {
+                    backgroundColor: theme.background,
+                    borderTopColor: theme.border,
+                },
                 headerShown: false,
             })}
         >
-            <Tab.Screen name="Home" component={HomeScreen} />
-            <Tab.Screen name="Search" component={SearchScreen} />
-            <Tab.Screen name="Cart" component={CartScreen} />
-            <Tab.Screen name="Favorites" component={FavoritesScreen} />
-            <Tab.Screen name="Profile" component={ProfileScreen} />
+            <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t('home') }} />
+            <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: t('search') }} />
+            <Tab.Screen name="Cart" component={CartScreen} options={{ tabBarLabel: t('cart') }} />
+            <Tab.Screen name="Favorites" component={FavoritesScreen} options={{ tabBarLabel: t('favorites') }} />
+            <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t('profile') }} />
         </Tab.Navigator>
     );
 };
@@ -56,7 +60,6 @@ const styles = StyleSheet.create({
         position: 'absolute',
         right: -10,
         top: -5,
-        backgroundColor: Colors.error,
         borderRadius: 8,
         width: 16,
         height: 16,

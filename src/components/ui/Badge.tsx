@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { useStore } from '../../store/useStore';
 
 interface BadgeProps {
     content: string | number;
@@ -9,10 +9,11 @@ interface BadgeProps {
     style?: ViewStyle;
 }
 
-const Badge = ({ content, color = Colors.error, textColor = Colors.white, style }: BadgeProps) => {
+const Badge = ({ content, color, textColor, style }: BadgeProps) => {
+    const { theme } = useStore();
     return (
-        <View style={[styles.container, { backgroundColor: color }, style]}>
-            <Text style={[styles.text, { color: textColor }]}>{content}</Text>
+        <View style={[styles.container, { backgroundColor: color || theme.error }, style]}>
+            <Text style={[styles.text, { color: textColor || '#FFF' }]}>{content}</Text>
         </View>
     );
 };

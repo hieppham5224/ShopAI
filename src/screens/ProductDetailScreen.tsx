@@ -4,7 +4,6 @@ import {
   TouchableOpacity, Share, Alert, ActivityIndicator,
   Platform, KeyboardAvoidingView, StatusBar, Animated, Pressable, Image
 } from 'react-native';
-import { Colors } from '../constants/colors';
 import { MOCK_PRODUCT, RELATED_PRODUCTS } from '../data/mockData';
 import { useStore } from '../store/useStore';
 
@@ -17,6 +16,7 @@ import Skeleton from '../components/common/Skeleton';
 
 const ProductDetailScreen = () => {
   const addToCartAction = useStore(state => state.addToCart);
+  const { theme, t } = useStore();
 
   // Loading & Error States
   const [loading, setLoading] = useState(true);
@@ -87,9 +87,9 @@ const ProductDetailScreen = () => {
 
   if (error) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>Đã có lỗi xảy ra khi tải dữ liệu!</Text>
-        <TouchableOpacity style={styles.retryButton} onPress={fetchProduct}>
+      <View style={[styles.center, { backgroundColor: theme.background }]}>
+        <Text style={[styles.errorText, { color: theme.error }]}>Đã có lỗi xảy ra khi tải dữ liệu!</Text>
+        <TouchableOpacity style={[styles.retryButton, { backgroundColor: theme.primary }]} onPress={fetchProduct}>
           <Text style={styles.retryText}>Thử lại</Text>
         </TouchableOpacity>
       </View>
@@ -97,8 +97,8 @@ const ProductDetailScreen = () => {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f9f9f9" />
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
+      <StatusBar barStyle="dark-content" backgroundColor={theme.background} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -117,24 +117,24 @@ const ProductDetailScreen = () => {
           )}
 
           {/* Actions: Share & Favorite */}
-          <View style={styles.actionRow}>
+          <View style={[styles.actionRow, { backgroundColor: theme.card, borderBottomColor: theme.border }]}>
             <TouchableOpacity
               onPress={handleShare}
-              style={styles.iconButton}
+              style={[styles.iconButton, { backgroundColor: theme.background }]}
               accessibilityRole="button"
               accessibilityLabel="Chia sẻ sản phẩm"
             >
-              <Text style={styles.iconText}>↗ Chia sẻ</Text>
+              <Text style={[styles.iconText, { color: theme.textSecondary }]}>↗ Chia sẻ</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               onPress={toggleFavorite}
-              style={styles.iconButton}
+              style={[styles.iconButton, { backgroundColor: theme.background }]}
               accessibilityRole="button"
               accessibilityLabel={isFavorite ? 'Bỏ yêu thích' : 'Yêu thích'}
               accessibilityState={{ selected: isFavorite }}
             >
-              <Animated.Text style={[styles.iconText, isFavorite && styles.favActive, { transform: [{ scale: favScale }] }]}>
+              <Animated.Text style={[styles.iconText, { color: theme.textSecondary }, isFavorite && [styles.favActive, { color: theme.error }], { transform: [{ scale: favScale }] }]}>
                 {isFavorite ? '♥ Đã lưu' : '♡ Lưu'}
               </Animated.Text>
             </TouchableOpacity>
@@ -145,7 +145,7 @@ const ProductDetailScreen = () => {
 
           {/* 3. Inline Variant Selection (Quick view) */}
           {loading ? (
-            <View style={styles.section}>
+            <View style={[styles.section, { backgroundColor: theme.card }]}>
               <Skeleton width={120} height={20} style={{ marginVertical: 10 }} />
               <View style={{ flexDirection: 'row', gap: 10 }}><Skeleton width={40} height={40} borderRadius={20} /><Skeleton width={40} height={40} borderRadius={20} /></View>
               <Skeleton width={120} height={20} style={{ marginVertical: 10, marginTop: 20 }} />
@@ -167,41 +167,41 @@ const ProductDetailScreen = () => {
           )}
 
           {/* 5. Reviews Section */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Đánh giá ({MOCK_PRODUCT.reviews?.length || 0})</Text>
+          <View style={[styles.section, { backgroundColor: theme.card }]}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Đánh giá ({MOCK_PRODUCT.reviews?.length || 0})</Text>
             {loading ? (
               <View>
-                <View style={styles.reviewItem}><View style={{ flexDirection: 'row' }}><Skeleton width={40} height={40} borderRadius={20} /><View style={{ marginLeft: 10 }}><Skeleton width={100} height={15} style={{ marginBottom: 5 }} /><Skeleton width={50} height={12} /></View></View></View>
+                <View style={[styles.reviewItem, { borderBottomColor: theme.border }]}><View style={{ flexDirection: 'row' }}><Skeleton width={40} height={40} borderRadius={20} /><View style={{ marginLeft: 10 }}><Skeleton width={100} height={15} style={{ marginBottom: 5 }} /><Skeleton width={50} height={12} /></View></View></View>
               </View>
             ) : MOCK_PRODUCT.reviews && MOCK_PRODUCT.reviews.length > 0 ? (
               <View>
                 {MOCK_PRODUCT.reviews.map(r => (
-                  <View key={r.id} style={styles.reviewItem}>
-                    <Image source={{ uri: r.avatar }} style={styles.reviewAvatar} />
+                  <View key={r.id} style={[styles.reviewItem, { borderBottomColor: theme.border }]}>
+                    <Image source={{ uri: r.avatar }} style={[styles.reviewAvatar, { backgroundColor: theme.background }]} />
                     <View style={styles.reviewContent}>
                       <View style={styles.reviewHeader}>
-                        <Text style={styles.reviewUser}>{r.userName}</Text>
-                        <Text style={styles.reviewDate}>{r.date}</Text>
+                        <Text style={[styles.reviewUser, { color: theme.text }]}>{r.userName}</Text>
+                        <Text style={[styles.reviewDate, { color: theme.textSecondary }]}>{r.date}</Text>
                       </View>
                       <Text style={styles.reviewStars}>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</Text>
-                      <Text style={styles.reviewText}>{r.comment}</Text>
+                      <Text style={[styles.reviewText, { color: theme.textSecondary }]}>{r.comment}</Text>
                     </View>
                   </View>
                 ))}
-                <TouchableOpacity style={styles.loadMoreBtn}>
-                  <Text style={styles.loadMoreText}>Xem thêm đánh giá</Text>
+                <TouchableOpacity style={[styles.loadMoreBtn, { borderColor: theme.primary }]}>
+                  <Text style={[styles.loadMoreText, { color: theme.primary }]}>Xem thêm đánh giá</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={styles.emptyState}>
-                <Text style={styles.emptyStateText}>Chưa có đánh giá nào.</Text>
+                <Text style={[styles.emptyStateText, { color: theme.textSecondary }]}>Chưa có đánh giá nào.</Text>
               </View>
             )}
           </View>
 
           {/* 6. Related Products */}
-          <View style={[styles.section, { marginBottom: 20 }]}>
-            <Text style={styles.sectionTitle}>Sản phẩm liên quan</Text>
+          <View style={[styles.section, { marginBottom: 20, backgroundColor: theme.card }]}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Sản phẩm liên quan</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ paddingBottom: 10 }}>
               {loading ? (
                 Array(3).fill(0).map((_, i) => (
@@ -213,8 +213,8 @@ const ProductDetailScreen = () => {
               ) : (
                 RELATED_PRODUCTS.map(p => (
                   <TouchableOpacity key={p.id} style={styles.relatedCard}>
-                    <Image source={{ uri: p.images[0] }} style={styles.relatedImage} />
-                    <Text style={styles.relatedName} numberOfLines={2}>{p.name}</Text>
+                    <Image source={{ uri: p.images[0] }} style={[styles.relatedImage, { backgroundColor: theme.background }]} />
+                    <Text style={[styles.relatedName, { color: theme.text }]} numberOfLines={2}>{p.name}</Text>
                   </TouchableOpacity>
                 ))
               )}
@@ -225,9 +225,9 @@ const ProductDetailScreen = () => {
 
         {/* 4. Bottom Actions (Sticky) */}
         {!loading && !error && (
-          <View style={styles.bottomBar}>
+          <View style={[styles.bottomBar, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
             <Pressable
-              style={({ pressed }) => [styles.addToCartBtn, pressed && { opacity: 0.9 }]}
+              style={({ pressed }) => [styles.addToCartBtn, { backgroundColor: theme.primary }, pressed && { opacity: 0.9 }]}
               onPressIn={() => Animated.spring(cartScale, { toValue: 0.95, useNativeDriver: true }).start()}
               onPressOut={() => Animated.spring(cartScale, { toValue: 1, friction: 3, useNativeDriver: true }).start()}
               onPress={() => addingToCart ? null : setModalVisible(true)}
@@ -271,45 +271,45 @@ const ProductDetailScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.background },
+  container: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  errorText: { fontSize: 16, color: Colors.error, marginBottom: 20, textAlign: 'center' },
-  retryButton: { backgroundColor: Colors.primary, paddingHorizontal: 30, paddingVertical: 12, borderRadius: 8 },
+  errorText: { fontSize: 16, marginBottom: 20, textAlign: 'center' },
+  retryButton: { paddingHorizontal: 30, paddingVertical: 12, borderRadius: 8 },
   retryText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
   scrollContent: { paddingBottom: 100 },
-  actionRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: 12, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#F0F0F0' },
-  iconButton: { marginLeft: 15, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#f5f5f5', borderRadius: 20 },
-  iconText: { fontSize: 14, color: Colors.textSecondary, fontWeight: '500' },
-  favActive: { color: Colors.error, fontWeight: 'bold' },
-  section: { marginTop: 10, padding: 20, backgroundColor: '#fff' },
-  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15, color: Colors.text },
+  actionRow: { flexDirection: 'row', justifyContent: 'flex-end', padding: 12, borderBottomWidth: 1 },
+  iconButton: { marginLeft: 15, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20 },
+  iconText: { fontSize: 14, fontWeight: '500' },
+  favActive: { fontWeight: 'bold' },
+  section: { marginTop: 10, padding: 20 },
+  sectionTitle: { fontSize: 18, fontWeight: 'bold', marginBottom: 15 },
 
   // Reviews
-  reviewItem: { flexDirection: 'row', marginBottom: 20, borderBottomWidth: 1, borderColor: '#FAFAFA', paddingBottom: 15 },
-  reviewAvatar: { width: 44, height: 44, borderRadius: 22, marginRight: 15, backgroundColor: '#eee' },
+  reviewItem: { flexDirection: 'row', marginBottom: 20, borderBottomWidth: 1, paddingBottom: 15 },
+  reviewAvatar: { width: 44, height: 44, borderRadius: 22, marginRight: 15 },
   reviewContent: { flex: 1 },
   reviewHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
-  reviewUser: { fontWeight: 'bold', color: Colors.text, fontSize: 15 },
-  reviewDate: { color: Colors.textSecondary, fontSize: 12 },
+  reviewUser: { fontWeight: 'bold', fontSize: 15 },
+  reviewDate: { fontSize: 12 },
   reviewStars: { color: '#FFD700', fontSize: 14, marginBottom: 5 },
-  reviewText: { color: Colors.textSecondary, lineHeight: 20 },
-  loadMoreBtn: { alignSelf: 'center', padding: 10, borderWidth: 1, borderColor: Colors.primary, borderRadius: 20, paddingHorizontal: 20, marginTop: 5 },
-  loadMoreText: { color: Colors.primary, fontWeight: 'bold' },
+  reviewText: { lineHeight: 20 },
+  loadMoreBtn: { alignSelf: 'center', padding: 10, borderWidth: 1, borderRadius: 20, paddingHorizontal: 20, marginTop: 5 },
+  loadMoreText: { fontWeight: 'bold' },
   emptyState: { padding: 20, alignItems: 'center' },
-  emptyStateText: { color: Colors.textSecondary, fontStyle: 'italic' },
+  emptyStateText: { fontStyle: 'italic' },
 
   // Related
   relatedCard: { marginRight: 15, width: 120 },
-  relatedImage: { width: 120, height: 120, backgroundColor: '#f0f0f0', borderRadius: 8, marginBottom: 8 },
-  relatedName: { fontSize: 14, color: Colors.text, fontWeight: '500' },
+  relatedImage: { width: 120, height: 120, borderRadius: 8, marginBottom: 8 },
+  relatedName: { fontSize: 14, fontWeight: '500' },
 
   bottomBar: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: '#fff', padding: 15, borderTopWidth: 1, borderColor: '#ddd',
+    padding: 15, borderTopWidth: 1,
     paddingBottom: Platform.OS === 'ios' ? 30 : 15
   },
   addToCartBtn: {
-    backgroundColor: Colors.primary, padding: 16, borderRadius: 12, alignItems: 'center'
+    padding: 16, borderRadius: 12, alignItems: 'center'
   },
   btnText: { color: '#fff', fontSize: 18, fontWeight: 'bold' }
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet, StyleProp, ViewStyle, TextStyle } from 'react-native';
-import { Colors } from '../../constants/colors';
+import { useStore } from '../../store/useStore';
 
 interface ButtonProps {
     title: string;
@@ -25,18 +25,20 @@ const Button = ({
     style,
     textStyle,
 }: ButtonProps) => {
+    const { theme } = useStore();
+
     // Styles based on variant
     const getVariantStyles = () => {
         switch (variant) {
             case 'secondary':
-                return { bg: Colors.background, text: Colors.text, border: Colors.border, borderWidth: 1 };
+                return { bg: theme.background, text: theme.text, border: theme.border, borderWidth: 1 };
             case 'outline':
-                return { bg: 'transparent', text: Colors.primary, border: Colors.primary, borderWidth: 1 };
+                return { bg: 'transparent', text: theme.primary, border: theme.primary, borderWidth: 1 };
             case 'danger':
-                return { bg: Colors.error, text: Colors.white, border: Colors.error, borderWidth: 0 };
+                return { bg: theme.error, text: '#FFF', border: theme.error, borderWidth: 0 };
             case 'primary':
             default:
-                return { bg: Colors.primary, text: Colors.white, border: Colors.primary, borderWidth: 0 };
+                return { bg: theme.primary, text: '#FFF', border: theme.primary, borderWidth: 0 };
         }
     };
 
