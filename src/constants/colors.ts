@@ -9,6 +9,7 @@ export const LightTheme = {
   error: '#ff3b30',
   success: '#34c759',
   overlay: 'rgba(0,0,0,0.5)',
+  white: '#ffffff',
 };
 
 export const DarkTheme = {
@@ -21,6 +22,7 @@ export const DarkTheme = {
   error: '#ff5252',
   success: '#69f0ae',
   overlay: 'rgba(0,0,0,0.7)',
+  white: '#ffffff',
 };
 
 // Default export for legacy compatibility where needed, 

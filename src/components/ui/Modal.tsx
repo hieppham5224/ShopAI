@@ -69,7 +69,7 @@ const Modal = ({ visible, onClose, children, position = 'bottom' }: ModalProps) 
                                     styles.sheet,
                                     position === 'center' ? styles.centerSheet : styles.bottomSheet,
                                     {
-                                        transform: [position === 'bottom' ? { translateY: slideAnim } : { scale: opacityAnim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
+                                        transform: [position === 'bottom' ? { translateY: slideAnim as any } : { scale: opacityAnim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }],
                                     },
                                 ]}
                             >

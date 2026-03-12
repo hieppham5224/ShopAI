@@ -3,9 +3,9 @@ import { View, Text, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useStore } from '../store/useStore';
 
-// Screens
 import HomeScreen from '../screens/HomeScreen';
-import SearchScreen from '../screens/SearchScreen';
+import ProductListScreen from '../screens/ProductListScreen'; // New optimized screen
+import CategorySectionScreen from '../screens/CategorySectionScreen'; // New section list screen
 import CartScreen from '../screens/CartScreen';
 import FavoritesScreen from '../screens/FavoritesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
@@ -21,7 +21,7 @@ export const TabNavigator = () => {
             screenOptions={({ route }) => ({
                 tabBarIcon: ({ color, size, focused }) => {
                     let iconName = '🏠';
-                    if (route.name === 'Search') iconName = '🔍';
+                    if (route.name === 'Products') iconName = '🔍'; // Changed to Products
                     else if (route.name === 'Cart') iconName = '🛒';
                     else if (route.name === 'Favorites') iconName = '❤️';
                     else if (route.name === 'Profile') iconName = '👤';
@@ -47,9 +47,9 @@ export const TabNavigator = () => {
             })}
         >
             <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: t('home') }} />
-            <Tab.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: t('search') }} />
+            <Tab.Screen name="Products" component={ProductListScreen} options={{ tabBarLabel: 'Products' }} />
+            <Tab.Screen name="Categories" component={CategorySectionScreen} options={{ tabBarLabel: 'Categories' }} />
             <Tab.Screen name="Cart" component={CartScreen} options={{ tabBarLabel: t('cart') }} />
-            <Tab.Screen name="Favorites" component={FavoritesScreen} options={{ tabBarLabel: t('favorites') }} />
             <Tab.Screen name="Profile" component={ProfileScreen} options={{ tabBarLabel: t('profile') }} />
         </Tab.Navigator>
     );
